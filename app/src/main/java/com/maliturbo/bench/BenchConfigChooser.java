@@ -95,7 +95,7 @@ public class BenchConfigChooser implements GLSurfaceView.EGLConfigChooser {
         }
     }
 
-    private static void record(EGL10 egl, EGLDisplay display, EGLConfig config) {
+    private void record(EGL10 egl, EGLDisplay display, EGLConfig config) {
         if (config == null) {
             return;
         }
