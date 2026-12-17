@@ -598,7 +598,7 @@ public class MainActivity extends Activity {
             }
         }), new LinearLayout.LayoutParams(0, WC, 1f));
         btnRow1.addView(space(dp(8)));
-        btnRow1.addView(chip(r.mode != null && r.mode.startsWith("Turbo") ? "Toggle .so (Loaded)" : "Toggle .so (load)",
+        btnRow1.addView(chip(r.mode != null && r.mode.startsWith("Turbo") ? "Toggle .so (loaded)" : "Toggle .so (load)",
                 0xFF1D4ED8, 0xFFFFFFFF, 13f, true, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -735,10 +735,11 @@ public class MainActivity extends Activity {
                 path = t;
             }
         }
+        boolean wasLoaded = soLoaded;
         boolean ok = loadSoInternal(path, false);
         updateStatusTexts();
-        if (ok && !soLoadedFrom.startsWith(path)) {
-            toast("Loaded via app-private copy");
+        if (ok && !wasLoaded) {
+            rebuildGlAndShowStart("Loaded libmali_turbo.so — EGL context recreated, tap RUN");
         }
     }
 
@@ -795,8 +796,7 @@ public class MainActivity extends Activity {
                 path = soInput.getText().toString().trim();
             }
             if (loadSoInternal(path, false)) {
-                updateStatusTexts();
-                toast("Turbo loaded — tap Run Again to measure libmali_turbo.so");
+                rebuildGlAndShowStart("Loaded libmali_turbo.so — tap RUN to benchmark Turbo");
             }
             return;
         }
@@ -1183,6 +1183,13 @@ public class MainActivity extends Activity {
             glView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
             glContainer.addView(glView, new FrameLayout.LayoutParams(MP, MP));
             if (resolutionScale != 100) {
+                glView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                    @Override
+                    public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                               int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                        applyScale();
+                    }
+                });
                 glView.post(new Runnable() {
                     @Override
                     public void run() {
@@ -1202,12 +1209,17 @@ public class MainActivity extends Activity {
             if (glView == null || resolutionScale == 100) {
                 return;
             }
-            int w = glContainer.getWidth();
-            int h = glContainer.getHeight();
+            int w = glView.getWidth() > 0 ? glView.getWidth() : glContainer.getWidth();
+            int h = glView.getHeight() > 0 ? glView.getHeight() : glContainer.getHeight();
             if (w > 0 && h > 0) {
-                glView.getHolder().setFixedSize(
-                        Math.max(2, w * resolutionScale / 100),
-                        Math.max(2, h * resolutionScale / 100));
+                int fw = Math.max(2, w * resolutionScale / 100);
+                int fh = Math.max(2, h * resolutionScale / 100);
+                android.view.SurfaceHolder holder = glView.getHolder();
+                if (holder.getSurfaceFrame() == null
+                        || holder.getSurfaceFrame().right() != fw
+                        || holder.getSurfaceFrame().bottom() != fh) {
+                    holder.setFixedSize(fw, fh);
+                }
             }
         } catch (Throwable t) {
             Log.w(TAG, "applyScale", t);

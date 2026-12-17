@@ -461,11 +461,13 @@ public class Scene {
             e.skinG = clamp01(0.76f + sk);
             e.skinB = clamp01(0.60f + sk * 0.7f);
             entities[i] = e;
-            if (i < nametags.length) {
-                nametags[i][0] = e.x;
-                nametags[i][1] = e.y + 2.15f;
-                nametags[i][2] = e.z;
-                nametags[i][3] = 0.42f;
+            int firstTagged = entities.length - nametags.length;
+            if (i >= firstTagged) {
+                int k = i - firstTagged;
+                nametags[k][0] = e.x;
+                nametags[k][1] = e.y + 2.15f;
+                nametags[k][2] = e.z;
+                nametags[k][3] = 0.42f;
             }
         }
     }
