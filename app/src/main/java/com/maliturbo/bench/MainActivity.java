@@ -1215,9 +1215,8 @@ public class MainActivity extends Activity {
                 int fw = Math.max(2, w * resolutionScale / 100);
                 int fh = Math.max(2, h * resolutionScale / 100);
                 android.view.SurfaceHolder holder = glView.getHolder();
-                if (holder.getSurfaceFrame() == null
-                        || holder.getSurfaceFrame().right() != fw
-                        || holder.getSurfaceFrame().bottom() != fh) {
+                android.graphics.Rect frame = holder.getSurfaceFrame();
+                if (frame == null || frame.right != fw || frame.bottom != fh) {
                     holder.setFixedSize(fw, fh);
                 }
             }
